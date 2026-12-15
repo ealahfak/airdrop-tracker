@@ -1,0 +1,20 @@
+node_modules/
+.next/
+data/*.db*
+data/backups/
+data/*.db-*
+.env.local
+tsconfig.tsbuildinfo
+backups/
+data/jobs/
+data/auth-epoch
+data/auth-epoch.tmp-*
+
+# Python bytecode (dibuat runtime, bukan sumber)
+__pycache__/
+*.pyc
+data/logs/
+scripts/hat-exec.py.bak-*
+# Antrean finalize runtime (ditulis hat-exec, bukan sumber)
+data/finalize-queue.jsonl
+*.bak-20*

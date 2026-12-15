@@ -1,0 +1,31 @@
+id: taskon-collector-launch-campaign
+name: "TaskOn — Collector Launch Campaign (Follow Twitter)"
+url: "https://taskon.xyz/quest/818194319"
+platform: generic
+daily: true
+cooldown_hours: 24
+done_markers: ["Task Completed", "2/2", "All Tasks Completed"]
+blocked_markers: ["Login", "Connect Wallet", "captcha", "Verify you are human", "Quest has ended"]
+verify:
+  js: >-
+    (() => {
+      const t = (document.body.innerText || '').toLowerCase();
+      const u = location.href.toLowerCase();
+      if (/captcha|verify you are human|are you a robot/.test(t)) return 'blocked';
+      if (/task completed|all tasks completed|(2\/2)\s*completed|rewards? claimed|already claimed/.test(t)) return 'claimed';
+      if (/log ?in|sign ?in|connect wallet|please login|login to continue/.test(t)) return 'blocked';
+      if (/quest has ended|this quest (is|has) ended/.test(t)) return 'blocked';
+      if (u.includes('/quest/818194319') && /follow twitter/.test(t) && /completed/.test(t)) return 'unknown';
+      return 'unknown';
+    })()
+steps:
+  - goto: "{{url}}"
+  - dismiss: true
+  - sleep_rand: [2, 4]
+  - click: "button:has-text('Start Earning')"
+  - sleep_rand: [2, 4]
+  - click_optional: "button:has-text('Follow Twitter')"
+  - sleep_rand: [3, 5]
+  - scroll: 600
+  - sleep_rand: [1, 3]
+  - screenshot: "taskon-collector-launch-campaign"

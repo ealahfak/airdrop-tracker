@@ -1,0 +1,27 @@
+id: zano-quest-referral
+name: Zano Quest — Referral Onboarding
+url: https://quest.zano.org/ref/Ao_-yUWR
+platform: generic
+daily: true
+cooldown_hours: 24
+allow_llm_retry: true
+done_markers: ["check your email", "thanks for subscribing", "subscribed successfully"]
+blocked_markers: ["sign in with x", "connect x account", "captcha", "verify"]
+verify:
+  js: >-
+    (() => { const vis = el => !!el && (el.offsetWidth > 0 || el.offsetHeight > 0 || el.getClientRects().length > 0);
+    const t = (document.body.innerText || '').toLowerCase();
+    const ok = ['thanks for subscribing', 'thank you for subscribing', 'check your email', 'confirm your email', "you're subscribed", 'subscribed successfully', 'successfully subscribed'];
+    for (const k of ok) { if (t.includes(k)) return 'claimed'; }
+    const gate = ['sign in with x', 'connect x account', 'connect your x'];
+    for (const k of gate) { if (t.includes(k)) return 'blocked'; }
+    return 'unknown'; })()
+steps:
+  - goto: "{{url}}"
+  - dismiss_overlays: true
+  - sleep_rand: [2, 4]
+  - click_optional: "Close"
+  - fill: {selector: "input[type=email]", value: "{{email}}"}
+  - click: "Subscribe"
+  - sleep_rand: [2, 4]
+  - screenshot: "zano-quest"

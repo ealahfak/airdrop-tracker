@@ -1,0 +1,38 @@
+id: citizens-diso-world-waitlist
+name: "CITIZENS — DISO World Work Visa Waitlist"
+url: "https://citizens.disorderly.ai/"
+platform: generic
+no_screenshot: true
+engine: camoufox
+daily: true
+cooldown_hours: 24
+done_markers: ["Save image", "Submit application"]
+blocked_markers: ["connect wallet", "verify", "captcha"]
+verify:
+  js: >-
+    (() => {
+      const vis = el => !!el && (el.offsetWidth > 0 || el.offsetHeight > 0 || el.getClientRects().length > 0);
+      const txt = (document.body.innerText || '').toLowerCase();
+      const nodes = Array.from(document.querySelectorAll('button, a, [role="button"], input[type="submit"]'));
+      const label = el => ((el.innerText || el.value || '') + '').toLowerCase();
+      const hasVisa = nodes.some(el => vis(el) && /(save|copy)\s*image|save visa|download/.test(label(el)));
+      const hasSubmit = nodes.some(el => vis(el) && /submit application/.test(label(el)));
+      const walletInput = Array.from(document.querySelectorAll('input')).some(i =>
+        vis(i) && /wallet|0x|address/.test(((i.placeholder || '') + ' ' + (i.name || '') + ' ' + (i.getAttribute('aria-label') || '')).toLowerCase())
+      );
+      if (hasSubmit && (hasVisa || walletInput)) return 'claimed';
+      if (/connect wallet|captcha|verify you are human|application closed/.test(txt)) return 'blocked';
+      return 'unknown';
+    })()
+steps:
+  - goto: "{{url}}"
+  - dismiss: true
+  - sleep_rand: [2, 4]
+  - click_optional: "CLICK TO ENTER"
+  - sleep_rand: [2, 4]
+  - fill: {selector: 'input[type="text"]', value: "{{username}}"}
+  - click: "Continue"
+  - sleep_rand: [3, 5]
+  - assert_text: "Save image"
+  # Tanpa screenshot: compositor halaman ini pegged (9 Des) — screenshot selalu
+  # timeout di headless/headful/CSS-freeze/CDP. Bukti = teks progress (proof_mode=text).

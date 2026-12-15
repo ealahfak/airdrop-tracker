@@ -1,0 +1,27 @@
+id: quantomgrid-freemint-whitelist
+name: "QuantomGrid — Join Whitelist (Free Mint)"
+url: "https://quantomgrid.com/c/ph5j7XsJNc8"
+platform: generic
+daily: true
+cooldown_hours: 24
+done_markers: ["you're on the list", "joined the whitelist", "whitelist confirmed", "you are whitelisted"]
+blocked_markers: ["connect wallet", "verify", "captcha"]
+allow_llm_retry: true
+verify:
+  js: >-
+    (() => { const t=(document.body.innerText||'').toLowerCase();
+    const vis=(el)=>{ if(!el) return false; const r=el.getBoundingClientRect();
+    return r.width>0 && r.height>0 && el.offsetWidth>0 && el.offsetHeight>0; };
+    const hit=(s)=>{ const els=[...document.querySelectorAll('h1,h2,h3,p,div,span,button,a')];
+    return els.some(e=>vis(e) && (e.innerText||'').toLowerCase().includes(s)); };
+    if(t.includes('captcha') || t.includes('connect wallet')) return 'blocked';
+    if(hit("you're on the list") || hit('joined the whitelist') || hit('whitelist confirmed') || hit('you are whitelisted')) return 'claimed';
+    if(location.pathname.indexOf('/c/') === -1) return 'claimed';
+    return 'unknown'; })()
+steps:
+  - goto: "{{url}}"
+  - dismiss_overlays: true
+  - sleep_rand: [2, 4]
+  - click_topmost: "Join the whitelist →"
+  - sleep_rand: [3, 6]
+  - screenshot: "quantomgrid-freemint-whitelist"

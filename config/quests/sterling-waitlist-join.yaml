@@ -1,0 +1,33 @@
+id: sterling-waitlist-join
+name: Sterling Labs Waitlist
+url: https://app.sterlinglabs.co/join
+platform: generic
+daily: true
+cooldown_hours: 24
+done_markers: ["You're on the list", "check your email"]
+blocked_markers: ["connect wallet", "verify", "captcha"]
+allow_llm_retry: true
+verify:
+  js: >-
+    (() => {
+      const vis = el => !!el && (el.offsetWidth || el.offsetHeight || el.getClientRects().length) > 0;
+      const t = (document.body.innerText || '').toLowerCase();
+      const done = ["you're on the list", "you’re on the list", "check your email", "thanks for joining", "you're in", "added to the waitlist", "you’re in"];
+      if (done.some(s => t.includes(s))) return 'claimed';
+      if (t.includes('captcha') || t.includes('verify you are human') || t.includes('are you a robot')) return 'blocked';
+      return 'unknown';
+    })()
+steps:
+  - goto: "{{url}}"
+  - dismiss_overlays: true
+  - sleep_rand: [2, 4]
+  - click: "Use email instead"
+  - sleep_rand: [1, 2]
+  - fill: {selector: "input[type=email]", value: "{{email}}"}
+  - fill: {selector: "input[type=text] >> nth=0", value: "{{first_name}}"}
+  - fill: {selector: "input[type=text] >> nth=1", value: "{{last_name}}"}
+  - sleep_rand: [1, 2]
+  - click_topmost: "Join the waitlist"
+  - sleep_rand: [3, 5]
+  - assert_text: "You're on the list"
+  - screenshot: "sterling-waitlist"

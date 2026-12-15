@@ -1,0 +1,44 @@
+id: numen-giwa-signin
+name: Numen — Sign-in wallet on GIWA Testnet
+url: https://testnet.numen.cash/
+platform: generic
+chain: auto
+daily: true
+cooldown_hours: 24
+done_markers: ["sign out", "disconnect"]
+blocked_markers: ["captcha", "verify you are human", "are you a robot", "cloudflare"]
+# Bukti = state SETELAH aksi: alamat wallet tampil / tombol "Sign in" hilang.
+# Body text saja tidak cukup (halaman anonim juga memuat kata "wallet").
+verify:
+  js: >-
+    (() => {
+      const t = (document.body.innerText || '').toLowerCase();
+      if (/captcha|verify you are human|are you a robot|cloudflare/.test(t)) return 'blocked';
+      // Modal masih terbuka = BELUM login (jangan "claimed" hanya karena tombol Sign in
+      // header hilang tertutup overlay).
+      if (/continue with x/.test(t) || /use a wallet/.test(t)) return 'unknown';
+      if (/terms of use/.test(t) && /i accept the terms/.test(t)) return 'unknown';
+      // Alamat di header dipotong: "0x60BF...7544" (4 hex + elipsis). Regex 6+ hex
+      // tidak pernah cocok → run nyata dinyatakan unknown (kejadian r263).
+      if (/0x[0-9a-f]{4,}\s*(\.{2,}|…)/.test(t) || /0x[0-9a-f]{40}/.test(t) || /sign out|disconnect/.test(t)) return 'claimed';
+      return 'unknown';
+    })()
+steps:
+  - goto: "{{url}}"
+  # 1) Tutup dulu overlay yang menutupi (cookie consent / promo). Dialog "Connect wallet"
+  #    dibiarkan karena itu target aksi berikutnya.
+  - dismiss: true
+  - eval: "(() => { const b=[...document.querySelectorAll('button')].find(x=>/^(accept|allow all|i agree|got it|ok)$/i.test((x.innerText||'').trim()) && x.offsetWidth); if(!b) return 'no-cookie-banner'; b.click(); return 'cookie-accepted'; })()"
+  - sleep_rand: [1, 2]
+  # 1b) Terms of use — primitif F8 (checkbox + Accept), bukan eval karangan template.
+  - dismiss_overlays: true
+  - accept_terms: true
+  - sleep_rand: [2, 3]
+  # 2) Buka dialog connect (klik eksak; `click` teks ambigu → timeout).
+  - eval: "(() => { const b=[...document.querySelectorAll('button')].find(x=>(x.innerText||'').trim()==='Sign in' && x.offsetWidth); if(!b) return false; b.click(); return true; })()"
+  - sleep_rand: [2, 4]
+  # 3) F9: situs memilih jalurnya sendiri ("Use a wallet" -> entry EIP-6963).
+  #    pick:auto menggantikan dua eval manual; gate approval tetap berlaku.
+  - wallet: {connect: true, pick: auto}
+  - sleep_rand: [3, 6]
+  - screenshot: "numen-giwa-signin"

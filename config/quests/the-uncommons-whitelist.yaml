@@ -1,0 +1,31 @@
+id: the-uncommons-whitelist
+name: The Uncommons — Join the Whitelist
+url: https://www.theuncommons.xyz/wl.html
+platform: generic
+daily: true
+cooldown_hours: 24
+done_markers: ["You're on the list", "added to the whitelist", "submission received", "thanks for applying"]
+blocked_markers: ["The whitelist is closed", "connect wallet", "verify", "captcha"]
+verify:
+  js: >-
+    (() => {
+      const t = (document.body.innerText || '').toLowerCase();
+      const done = /you'?re on the list|added to the whitelist|submission received|thanks for applying|you'?re in\b/;
+      const blocked = /whitelist is closed|connect wallet|verify you are human|captcha|not available/;
+      if (done.test(t)) return 'claimed';
+      if (blocked.test(t)) return 'blocked';
+      return 'unknown';
+    })()
+steps:
+  - goto: "{{url}}"
+  - dismiss: true
+  - sleep_rand: [2, 4]
+  - scroll: 400
+  - form:
+      "X username": "{{x_username}}"
+      "wallet": "{{wallet}}"
+      "comment link": "{{comment_url}}"
+  - click: "Submit"
+  - sleep_rand: [2, 4]
+  - assert_text: "You're on the list"
+  - screenshot: "the-uncommons-whitelist"

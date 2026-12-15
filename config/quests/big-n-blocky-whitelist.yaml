@@ -1,0 +1,31 @@
+id: big-n-blocky-whitelist
+name: "Big N Blocky — Apply for Whitelist"
+url: "https://bignblocky.xyz/c/KCrt8RMokG"
+platform: generic
+daily: true
+cooldown_hours: 24
+allow_llm_retry: true
+done_markers: ["on the list", "check your email", "you're in", "whitelisted", "application received"]
+blocked_markers: ["connect wallet", "verify", "captcha"]
+verify:
+  js: >-
+    (() => {
+      const t = (document.body.innerText || '').toLowerCase();
+      const done = ['on the list', 'check your email', "you're in", 'whitelisted', 'application received', 'thanks for applying'];
+      for (const d of done) { if (t.includes(d)) return 'claimed'; }
+      const gates = ['connect wallet', 'captcha', 'verify your wallet'];
+      for (const g of gates) { if (t.includes(g)) return 'blocked'; }
+      return 'unknown';
+    })()
+steps:
+  - goto: "{{url}}"
+  - dismiss_overlays: true
+  - sleep_rand: [2, 4]
+  - click_topmost: "Apply for whitelist"
+  - sleep_rand: [1, 3]
+  - fill: {selector: "input[type=email]", value: "{{email}}"}
+  - sleep_rand: [1, 2]
+  - click_topmost: "Submit"
+  - sleep_rand: [2, 4]
+  - assert_text: "on the list"
+  - screenshot: "big-n-blocky-whitelist"

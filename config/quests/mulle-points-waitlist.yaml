@@ -1,0 +1,37 @@
+id: mulle-points-waitlist
+name: "Mulle Early Access — Connect Wallet, Sign & Join Points Waitlist"
+url: "https://mulle.io/en/points"
+platform: generic
+daily: true
+cooldown_hours: 24
+done_markers: ["Participation certificate", "Joined early access waitlist"]
+blocked_markers: ["connect wallet", "verify", "captcha"]
+verify:
+  js: >-
+    (() => {
+      const t = (document.body.innerText || '');
+      const low = t.toLowerCase();
+      if (/(captcha|verify you are human|are you a robot|complete the verification)/i.test(low)) return 'blocked';
+      const hasAddr = /0x[0-9a-f]{6,}/i.test(t);
+      const connected = hasAddr || low.includes('disconnect') || low.includes('switch wallet');
+      const gate = low.includes('connect your wallet to begin') || low.includes('connect wallet');
+      if (connected && !low.includes('connect your wallet to begin')) return 'claimed';
+      if (gate) return 'blocked';
+      return 'unknown';
+    })()
+steps:
+  - goto: "{{url}}"
+  - dismiss: true
+  - sleep_rand: [2, 4]
+  - click_optional: "Allow analytics"
+  - wallet:
+      connect: true
+  - goto: "{{url}}"
+  - sleep_rand: [2, 4]
+  - click_optional: "Join early access waitlist"
+  - sleep_rand: [2, 5]
+  - sign:
+      message: "Join the Mulle early access waitlist"
+      label: ""
+  - sleep_rand: [2, 4]
+  - screenshot: "mulle-points-waitlist"

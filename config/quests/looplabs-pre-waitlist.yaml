@@ -1,0 +1,47 @@
+id: looplabs-pre-waitlist
+name: LoopLabs Pre — Waitlist Signup
+url: https://join.looplabs.meme/en/i/LOOP-GM2B3?c=removed
+platform: generic
+engine: camoufox   # Turnstile managed perlu Firefox stealth; tanpa wallet
+daily: true
+cooldown_hours: 24
+done_markers: ["You joined"]
+blocked_markers: ["verify you are human"]
+verify:
+  js: >-
+    (() => {
+      const t = (document.body.innerText || '').toLowerCase();
+      if (/you joined|invite your first friend|people lit up/.test(t)) return 'claimed';
+      const modal = Array.from(document.querySelectorAll('[role=dialog],[data-slot=dialog-popup]'))
+        .some((el) => el.offsetWidth > 0 && /sign in or pre-register|sign up for loop|enter confirmation code/i.test(el.innerText || ''));
+      if (modal) return 'blocked';
+      return 'unknown';
+    })()
+steps:
+  - goto: "{{url}}"
+  - dismiss: true
+  - sleep_rand: [4, 6]
+  # 1) buka modal LOOP lewat klik JS (locator teks gagal di halaman ini)
+  - eval: "() => { const b=[...document.querySelectorAll('button,a,[role=button]')].find(e=>e.offsetWidth>0&&/sign up/i.test(e.innerText||'')); if(!b) return 'none'; b.click(); return 'opened'; }"
+  - wait: 4
+  - fill:
+      selector: "input[type=email]"
+      value: "{{email}}"
+  # 2) beri waktu widget Turnstile managed menyelesaikan diri (Camoufox lolos)
+  - wait: 12
+  - eval: "() => { const btns=[...document.querySelectorAll('button')].filter(e=>e.offsetWidth>0&&e.offsetHeight>0); const b=btns.find(e=>/verify email/i.test(e.innerText||'')); if(!b) return 'no-verify'; b.click(); return 'verify-clicked'; }"
+  - wait: 5
+  # 3) modal privy: tekan Submit (mengirim kode email)
+  - eval: "() => { const btns=[...document.querySelectorAll('button')].filter(e=>e.offsetWidth>0&&e.offsetHeight>0); const b=btns.find(e=>/^submit$/i.test((e.innerText||'').trim())); if(!b) return 'no-submit'; b.click(); return 'submit-clicked'; }"
+  - wait: 6
+  - email_otp:
+      sender: "privy.io"
+      timeout: 180
+      selector: "input[autocomplete='one-time-code'], input[inputmode='numeric'], input[name*='code' i], input[type='text']"
+  - sleep_rand: [3, 6]
+  # 4) setelah kode diterima: layar "Pick a username" → "Finish signing up"
+  - eval: "() => { const b=[...document.querySelectorAll('button')].filter(e=>e.offsetWidth>0&&e.offsetHeight>0).find(e=>/finish signing up/i.test(e.innerText||'')); if(!b) return 'no-finish'; b.click(); return 'finish-clicked'; }"
+  - sleep_rand: [5, 8]
+  - click_optional: "Continue"
+  - sleep_rand: [3, 5]
+  - screenshot: "looplabs-pre"

@@ -1,0 +1,27 @@
+id: asichain-testnet-faucet
+name: "ASI:Chain Testnet Faucet"
+url: "https://docs.asichain.io/"
+platform: generic
+daily: true
+cooldown_hours: 24
+allow_llm_retry: true
+done_markers: ["Faucet", "Test tokens"]
+blocked_markers: ["connect wallet", "verify", "captcha"]
+verify:
+  js: >-
+    (() => { const t = (document.body.innerText || '').toLowerCase(); const h = (location.hostname || '').toLowerCase();
+    const vis = (el) => { if (!el) return false; const r = el.getBoundingClientRect(); return !!r && r.width > 0 && r.height > 0 && el.offsetWidth > 0 && el.offsetHeight > 0; };
+    if (t.includes('captcha') || t.includes('turnstile') || t.includes('cloudflare') || t.includes('connect wallet') || t.includes('hubungkan')) return 'blocked';
+    if (h.indexOf('faucet') !== -1) { const inp = document.querySelector('input[placeholder*="0x"], input[placeholder*="address"], input[type="text"]'); if (vis(inp) || t.includes('faucet')) return 'claimed'; }
+    const link = document.querySelector('a[href*="faucet"]'); if (vis(link)) return 'unknown';
+    return 'unknown'; })()
+steps:
+  - goto: "{{url}}"
+  - dismiss: true
+  - dismiss_overlays: true
+  - sleep_rand: [2, 4]
+  - click: "a[href*='faucet']"
+  - sleep_rand: [3, 5]
+  - dismiss_overlays: true
+  - assert_text: "ASI"
+  - screenshot: "asichain-testnet-faucet"

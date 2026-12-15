@@ -1,0 +1,34 @@
+id: opensea-justfoxes-watchlist
+name: "Watchlist Foxes collection di OpenSea"
+url: "https://opensea.io/collection/justfoxes"
+platform: generic
+daily: true
+cooldown_hours: 24
+allow_llm_retry: true
+done_markers: ["Remove from watchlist", "Watching"]
+blocked_markers: ["connect wallet", "verify", "captcha"]
+verify:
+  js: >-
+    (() => {
+      const vis = el => !!el && (el.offsetWidth > 0 || el.offsetHeight > 0 || el.getClientRects().length > 0);
+      const btns = Array.from(document.querySelectorAll('button'));
+      const wl = btns.find(b => /watchlist/i.test((b.getAttribute('aria-label') || '') + ' ' + (b.textContent || '')));
+      if (wl && vis(wl)) {
+        const label = ((wl.getAttribute('aria-label') || '') + ' ' + (wl.textContent || '')).toLowerCase();
+        if (wl.getAttribute('aria-pressed') === 'true' || label.includes('remove from watchlist') || label.includes('watching')) return 'claimed';
+      }
+      const t = (document.body.innerText || '').toLowerCase();
+      if (t.includes('connect wallet') || t.includes('captcha')) return 'blocked';
+      const dlg = Array.from(document.querySelectorAll('[role=dialog]')).filter(vis);
+      if (dlg.length) return 'blocked';
+      return 'unknown';
+    })()
+steps:
+  - goto: "{{url}}"
+  - dismiss_overlays: true
+  - sleep_rand: [2, 4]
+  - click_optional: "Close"
+  - click_topmost: "Add to watchlist"
+  - sleep_rand: [1, 3]
+  - scroll: 300
+  - screenshot: "opensea-justfoxes-watchlist"

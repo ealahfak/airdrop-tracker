@@ -1,0 +1,12 @@
+id: litvm-deploy
+name: LitVM — deploy kontrak ke LiteForge testnet (4441)
+url: https://testnet.litvm.com
+platform: custom
+chain: auto
+# Bukti quest ini adalah receipt on-chain (deploy), bukan teks halaman.
+verify: tx
+steps:
+  - goto: "{{url}}"
+  - dismiss_overlays: true
+  - deploy: {kind: counter}
+  - screenshot: "litvm-deploy"
