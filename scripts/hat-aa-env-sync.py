@@ -24,11 +24,11 @@ PROVIDER_BASE = {
     "provider-b": "https://api2.example.com/v1",
 }
 PROVIDER_KEYENV = {
-    "provider-d": "HERMES_CUSTOM_NOCTA_DIGITAL_WEB_ID_API_KEY",
+    "provider-d": "HERMES_CUSTOM_PROVIDER_D_API_KEY",
     "provider-a": "HERMES_CUSTOM_API_PROVIDER_A_API_KEY",
     "provider-b": "HERMES_CUSTOM_PROVIDER_B_API_KEY",
 }
-DEFAULT_MODEL = {"provider-d": "NoctaDeepSeekZR-Unlimited", "provider-a": "DeepSeek-V4.1-Flash",
+DEFAULT_MODEL = {"provider-d": "Reasoner-Unlimited", "provider-a": "DeepSeek-V4.1-Flash",
                  "provider-b": "deepseek-v4-flash"}
 KEYS = ("GRIND_LLM_BASE_URL", "GRIND_LLM_API_KEY", "GRIND_LLM_MODEL")
 
@@ -82,7 +82,7 @@ def switch_vals() -> dict:
 def main() -> int:
     enabled = get_setting("aa_llm_enabled")
     provider = get_setting("aa_llm_provider") or "provider-d"
-    model = get_setting("aa_llm_model") or DEFAULT_MODEL.get(provider, "NoctaDeepSeekZR-Unlimited")
+    model = get_setting("aa_llm_model") or DEFAULT_MODEL.get(provider, "Reasoner-Unlimited")
 
     if enabled not in ("1", "true", "on"):
         upsert_env({**{k: "" for k in KEYS}, **switch_vals()})

@@ -12,7 +12,7 @@ PROVIDERS = {
     },
     "provider-d": {
         "base": "https://provider-d.example.invalid/v1/chat/completions",
-        "key_env": "HERMES_CUSTOM_NOCTA_DIGITAL_WEB_ID_API_KEY",
+        "key_env": "HERMES_CUSTOM_PROVIDER_D_API_KEY",
     },
     "provider-b": {
         "base": "https://api2.example.com/v1/chat/completions",
@@ -21,7 +21,7 @@ PROVIDERS = {
     # provider-c: base belum diverifikasi live — masuk chain terakhir kalau key ada
     "provider-c": {
         "base": "https://provider-c.example.invalid/v1/chat/completions",
-        "key_env": "HERMES_CUSTOM_ONIHUB_TECH_API_KEY",
+        "key_env": "HERMES_CUSTOM_PROVIDER_C_API_KEY",
     },
 }
 
@@ -96,7 +96,7 @@ def call_llm_chain(preferred_provider: str, model: str, messages: list, max_toke
                                           # request sama balas 1.4s dengan Connection: close, 25-60s+ tanpa.
                                           "Connection": "close"})
                     raw = urllib.request.urlopen(req, timeout=timeout).read().decode("utf-8", "replace")
-                    # Nocta menempelkan marker SSE `data: [DONE]` di belakang body — potong.
+                    # provider-d menempelkan marker SSE `data: [DONE]` di belakang body — potong.
                     if "data: [DONE]" in raw:
                         raw = raw.split("data: [DONE]")[0]
                     r = _json.loads(raw)

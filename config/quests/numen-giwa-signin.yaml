@@ -18,7 +18,7 @@ verify:
       // header hilang tertutup overlay).
       if (/continue with x/.test(t) || /use a wallet/.test(t)) return 'unknown';
       if (/terms of use/.test(t) && /i accept the terms/.test(t)) return 'unknown';
-      // Alamat di header dipotong: "0x60BF...7544" (4 hex + elipsis). Regex 6+ hex
+      // Alamat di header dipotong: "0x1111...1111" (4 hex + elipsis). Regex 6+ hex
       // tidak pernah cocok → run nyata dinyatakan unknown (kejadian r263).
       if (/0x[0-9a-f]{4,}\s*(\.{2,}|…)/.test(t) || /0x[0-9a-f]{40}/.test(t) || /sign out|disconnect/.test(t)) return 'claimed';
       return 'unknown';

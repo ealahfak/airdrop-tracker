@@ -671,7 +671,7 @@ export default function Home() {
                         if (Array.isArray(a)) live = a.map(String);
                       } catch { /* katalog belum diambil cron → pakai cadangan */ }
                       return live.length ? live : (prov === "provider-d"
-                      ? ["NoctaDeepSeekZR-Unlimited", "DeepSeek-V4-Flash-0731", "MiniMax-M2.7", "GLM-5.3-Flash"]
+                      ? ["Reasoner-Unlimited", "DeepSeek-V4-Flash-0731", "MiniMax-M2.7", "GLM-5.3-Flash"]
                       : prov === "provider-b"
                       ? ["100%", "auto", "beam", "deepseek-unrestricted", "deepseek-v4-flash", "deepseek-v4.1-flash", "deepseek-v4.1-flash-1017", "deepseek-v4.1-flash-1M", "dots-3-note-preview", "ernie-5.5-flash-preview", "ernie-unrestricted", "gemini-3.8-flash", "gemini-4-hydrogen-sonar", "glm-4.7-flash", "glm-5.3-flash", "grok-4.6", "grok-4.7", "grok-unrestricted", "hy4-flash", "hy4-flash-unrestricted", "ig", "laguna-xs-2.1", "minimax-m2.7", "ministral-14b-2512", "ministral-3b-2512", "ministral-8b-2512", "nemotron-3-ultra-550b-a55b", "nemotron-3-ultra-unrestricted", "nemotron-3.5-lightning", "nemotron-3.5-super-vl", "nex-n2.6", "north-mini-code", "qwen-unrestricted", "qwen3.8-27b", "sensenova-6.8-flash", "sensenova-6.8-flash-lite", "sensenova-flash-lite-unrestricted", "sensenova-flash-unrestricted", "solar-mini4", "solar-pro4", "solar-unrestricted", "step-3.7-flash", "step-3.7-unrestricted", "step-5-preview", "step-5-unrestricted"]
                       : ["DeepSeek-V4.1-Flash", "DeepSeek-V4-Flash-0731", "DeepSeek-V4.1-Flash-1017-UNCENSORED", "DeepSeek-V4-Flash-0731-UNCENSORED", "GLM-5.3-Flash", "GLM-5.3-Flash-UNCENSORED", "nemotron-3-ultra", "nemotron-3-ultra-UNCENSORED", "nemotron-3.5-super-vl", "nemotron-3-nano-omni-30b-a3b-reasoning", "ling-3.2-flash", "step-5-preview", "step-5-preview-UNCENSORED", "MiniMax-M2.7", "Beam-1.0-501B-A23B", "Beam-1.0-501B-A23B-UNCENSORED", "Claude-opus-5.5", "Claude-5-sonnet", "Claude-Haiku-5.5", "GPT-5.5", "GPT-5.6-terra", "GPT-6-Luna", "GPT-6-Sol", "ernie-5.5-flash-preview", "flint-v1.0", "muse-glimmer-30b", "muse-spark-open", "particle-1", "sensenova-6.8-flash", "sensenova-6.8-flash-lite", "gpt-oss-20b", "lfm-3-1.7b", "mistral-nemo-instruct-2407", "claude-5-opus", "Claude-opus-4", "Claude-sonnet-4", "GPT-4", "GPT-4-turbo"]
@@ -755,7 +755,7 @@ export default function Home() {
               const aaProv = llm["aa_llm_provider"] ?? "provider-d";
               const aaModels = (() => {
                 try { const a = JSON.parse(llm[`llm_models:${aaProv}`] ?? "[]"); if (Array.isArray(a)) return a.map(String); } catch {}
-                return aaProv === "provider-d" ? ["NoctaDeepSeekZR-Unlimited", "DeepSeek-V4-Flash-0731", "MiniMax-M2.7", "GLM-5.3-Flash"]
+                return aaProv === "provider-d" ? ["Reasoner-Unlimited", "DeepSeek-V4-Flash-0731", "MiniMax-M2.7", "GLM-5.3-Flash"]
                   : aaProv === "provider-b" ? ["deepseek-v4-flash", "deepseek-v4.1-flash", "nemotron-3-ultra-unrestricted"]
                   : ["DeepSeek-V4.1-Flash", "DeepSeek-V4-Flash-0731", "GLM-5.3-Flash"];
               })();
