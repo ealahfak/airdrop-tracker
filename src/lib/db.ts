@@ -134,16 +134,20 @@ CREATE TABLE IF NOT EXISTS aa_sync (
 `);
 
 // kolom enrichment projects (opsi D) — additive, guard manual (SQLite nol IF NOT EXISTS buat kolom)
-const projCols = (db.prepare("PRAGMA table_info(projects)").all() as Array<{ name: string }>).map((r) => r.name);
-if (!projCols.includes("enrichment")) db.exec("ALTER TABLE projects ADD COLUMN enrichment TEXT");
+// Worker Next.js mengevaluasi modul ini PARALEL pada DB baru: cek-lalu-ALTER bisa balapan
+// dan memicu "duplicate column name". try/catch = idempoten di bawah balapan.
+function addCol(table: string, col: string, decl: string) {
+  const cols = (db.prepare(`PRAGMA table_info(${table})`).all() as Array<{ name: string }>).map((r) => r.name);
+  if (cols.includes(col)) return;
+  try { db.exec(`ALTER TABLE ${table} ADD COLUMN ${col} ${decl}`); } catch { /* worker lain sudah menambah */ }
+}
+addCol("projects", "enrichment", "TEXT");
 
 // P0 screener (9 Des): URL "buat tautan" hidup di entities, bukan di teks.
 // Antrean dua lane (13 Des): 'daily' = rutin berulang (tanpa kuota), 'card' =
 // kartu baru (dibatasi exec_daily_max). ALTER eksplisit — CREATE IF NOT EXISTS
 // nol-op untuk DB yang sudah ada.
-const oppCols = (db.prepare("PRAGMA table_info(opportunities)").all() as Array<{ name: string }>).map((r) => r.name);
-if (!oppCols.includes("queue")) db.exec("ALTER TABLE opportunities ADD COLUMN queue TEXT DEFAULT 'card'");
-const msgCols = (db.prepare("PRAGMA table_info(messages)").all() as Array<{ name: string }>).map((r) => r.name);
-if (!msgCols.includes("links")) db.exec("ALTER TABLE messages ADD COLUMN links TEXT");
+addCol("opportunities", "queue", "TEXT DEFAULT 'card'");
+addCol("messages", "links", "TEXT");
 
 export default db;
